@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Underground Escape — 2D Roguelike</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --border: #2a3040;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1b2030 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    header {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 32px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.6rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 620px;
+      margin: 0 auto 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 26px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #111827;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #232938;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #2c3447;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .card h2, .card h3 {
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    ul.controls {
+      list-style: none;
+      margin-top: 8px;
+    }
+
+    ul.controls li {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    kbd {
+      background: #262d3d;
+      border: 1px solid #3b445b;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      font-family: monospace;
+    }
+
+    .feedback-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .feedback-section h2 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-section > p {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #11141d;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .rating-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rating-row label {
+      flex: 1;
+      min-width: 70px;
+      text-align: center;
+      background: #11141d;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .rating-row input {
+      display: none;
+    }
+
+    .rating-row label:has(input:checked) {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .status-msg {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Unity 2D • Turowy Roguelike</span>
+      <h1>Underground Escape</h1>
+      <p class="subtitle">
+        Przemierzaj proceduralnie generowane podziemia, zarządzaj zapasami jedzenia,
+        zbieraj mikstury siły oraz obrony i przebij się przez kolejne poziomy.
+      </p>
+      <div class="actions">
+        <!-- Podmień link na bezpośredni link do pliku .zip z zakładki Releases na GitHubie -->
+        <a class="btn btn-primary" href="https://github.com/ItsHabe/RPG-Game/releases/latest" target="_blank" rel="noopener">
+          ⬇ Pobierz grę (Windows .ZIP)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/ItsHabe/RPG-Game" target="_blank" rel="noopener">
+          💻 Kod źródłowy na GitHub
+        </a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h3>⚔️ Mechanika rozgrywki</h3>
+        <p>
+          Każdy ruch kosztuje 1 punkt jedzenia. Niszczenie ścian, walka z przeciwnikami
+          oraz zbieranie mikstur <strong>STR</strong> i <strong>DEF</strong> pozwala przetrwać
+          coraz głębsze piętra lochów.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>🎮 Sterowanie</h3>
+        <ul class="controls">
+          <li><span>Ruch / Atak / Kopanie</span> <kbd>Strzałki</kbd></li>
+          <li><span>Czekanie tury</span> <kbd>Spacja</kbd></li>
+          <li><span>Pauza / Ustawienia</span> <kbd>Esc</kbd></li>
+          <li><span>Restart po Game Over</span> <kbd>Enter</kbd></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>📦 Jak uruchomić?</h3>
+        <p>
+          1. Pobierz archiwum <strong>.ZIP</strong> z zakładki Releases.<br />
+          2. Wypakuj cały folder na dysk.<br />
+          3. Uruchom plik <strong>UndergroundEscape.exe</strong>.
+        </p>
+      </div>
+    </div>
+
+    <section class="feedback-section" id="feedback">
+      <h2>💬 Zostaw feedback o grze</h2>
+      <p>Znalazłeś błąd, masz pomysł na nowego przeciwnika albo chcesz ocenić poziom trudności? Daj znać!</p>
+
+      <!-- Jeśli założysz darmowe konto na formspree.io, wstaw swój endpoint w action="..." -->
+      <form id="feedbackForm">
+        <div class="form-group">
+          <label for="nick">Twój nick (opcjonalnie)</label>
+          <input type="text" id="nick" name="nick" placeholder="np. Gracz123" />
+        </div>
+
+        <div class="form-group">
+          <label>Ocena gry</label>
+          <div class="rating-row">
+            <label><input type="radio" name="rating" value="1/5" /> ⭐ 1</label>
+            <label><input type="radio" name="rating" value="2/5" /> ⭐ 2</label>
+            <label><input type="radio" name="rating" value="3/5" /> ⭐ 3</label>
+            <label><input type="radio" name="rating" value="4/5" /> ⭐ 4</label>
+            <label><input type="radio" name="rating" value="5/5" checked /> ⭐ 5</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Rodzaj wiadomości</label>
+          <select id="category" name="category">
+            <option value="Opinia ogólna">Opinia ogólna</option>
+            <option value="Zgłoszenie błędu (Bug)">Zgłoszenie błędu (Bug)</option>
+            <option value="Pomysł na nową funkcję">Pomysł na nową funkcję</option>
+            <option value="Balans / Poziom trudności">Balans / Poziom trudności</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="message">Twoja wiadomość</label>
+          <textarea id="message" name="message" required placeholder="Napisz, co sądzisz o grze..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Wyślij opinię przez GitHub Issue</button>
+        <div class="status-msg" id="statusMsg">
+          Otwieram formularz opinii w Twoim repozytorium GitHub...
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      Stworzone w Unity • <a href="https://github.com/ItsHabe/RPG-Game" target="_blank" rel="noopener">ItsHabe/RPG-Game</a>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const statusMsg = document.getElementById('statusMsg');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const nick = document.getElementById('nick').value.trim() || 'Anonimowy gracz';
+      const rating = document.querySelector('input[name="rating"]:checked').value;
+      const category = document.getElementById('category').value;
+      const message = document.getElementById('message').value.trim();
+
+      const title = encodeURIComponent(`[Feedback] ${category} (${rating}) - ${nick}`);
+      const body = encodeURIComponent(
+        `**Autor:** ${nick}\n` +
+        `**Ocena:** ${rating}\n` +
+        `**Kategoria:** ${category}\n\n` +
+        `**Wiadomość:**\n${message}`
+      );
+
+      statusMsg.style.display = 'block';
+      const issueUrl = `https://github.com/ItsHabe/RPG-Game/issues/new?title=${title}&body=${body}`;
+      window.open(issueUrl, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
