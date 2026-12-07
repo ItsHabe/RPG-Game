@@ -5,7 +5,9 @@
 ![Engine](https://img.shields.io/badge/Tech-[np.%20Unity%20%2F%20C%23%20%2F%20Python]-green)
 
 Turowa gra przetrwania 2D osadzona na proceduralnie generowanej siatce kafelków. Odnajdź wyjście na każdym kolejnym poziomie, zarządzając kurczącym się zapasem jedzenia i unikając (lub pozbywając się) przeciwników.
+ Oficjalna strona projektu: 
 
+🎮 Znajdziesz tam informacje o grze, aktualności, licznik pobrań oraz w przyszłości formularz feedbacku.
 > **💡 Główna mechanika:** Jedzenie to jednocześnie Twoje **punkty życia** oraz **licznik czasu**. Każdy wykonany ruch kosztuje `1` jednostkę jedzenia.
 
 ---
